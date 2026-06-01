@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d0f">
+<title>Watchlist+</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #13131a;
+    --surface2: #1a1a24;
+    --border: #1e1e2e;
+    --border2: #2a2a3a;
+    --text: #e8e8e8;
+    --muted: #666;
+    --dim: #444;
+    --accent: #E50914;
+    --soon: #F5A623;
+    --green: #4CAF50;
+    --netflix: #E50914;
+    --prime: #00A8E1;
+    --disney: #0063E5;
+    --hbo: #5822B4;
+    --cinema: #F5A623;
+    --steam: #4a90c4;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* HEADER */
+  #header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .logo-accent { color: var(--accent); }
+  .logo-sub {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .header-btns { display: flex; gap: 8px; align-items: center; }
+
+  .btn-icon {
+    background: none;
+    border: 1px solid var(--border2);
+    color: #aaa;
+    border-radius: 8px;
+    padding: 7px 11px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .search-bar {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 9px 13px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    margin-bottom: 12px;
+    outline: none;
+  }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    overflow-x: auto;
+    margin: 0 -16px;
+    border-top: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-btn.active { color: #fff; border-bottom-color: var(--accent); }
+
+  /* EXPORT BAR */
+  #export-bar {
+    display: none;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #export-bar.open { display: flex; }
+  .export-btn {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: #ccc;
+    border-radius: 6px;
+    padding: 7px 13px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .export-note { color: var(--muted); font-size: 11px; }
+
+  /* MAIN */
+  main { padding: 16px; }
+
+  /* SOON SECTION */
+  #soon-section { margin-bottom: 20px; display: none; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--soon);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .soon-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .soon-scroll::-webkit-scrollbar { display: none; }
+
+  .soon-card {
+    min-width: 130px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    border-radius: 10px;
+    padding: 12px;
+    flex-shrink: 0;
+  }
+
+  .platform-dot {
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .soon-card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .soon-card-days { font-size: 11px; color: var(--soon); font-weight: 700; }
+
+  /* PLATFORM FILTERS */
+  #platform-filters {
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  #platform-filters.visible { display: flex; }
+
+  .platform-filter-btn {
+    border: 1px solid;
+    border-radius: 20px;
+    padding: 5px 13px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    background: transparent;
+    transition: all 0.2s;
+  }
+
+  /* ITEMS GRID */
+  #items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    border-radius: 10px;
+    padding: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .platform-badge {
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .type-badge {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+
+  .card-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .date-tag { font-size: 12px; color: #aaa; }
+  .date-tag.soon { color: var(--soon); }
+  .date-tag.past { color: var(--dim); }
+  .soon-tag { font-weight: 700; color: var(--soon); }
+  .price-tag { font-size: 12px; color: var(--green); font-weight: 600; }
+
+  .status-badge {
+    font-size: 11px;
+    border-radius: 4px;
+    padding: 3px 8px;
+    color: #ccc;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .status-watching { background: #1a472a; }
+  .status-want { background: #1a2a4a; }
+
+  .card-notes { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 8px; line-height: 1.4; }
+
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .action-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    color: #aaa;
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { border-color: #555; }
+  .action-seen { color: var(--green); border-color: #1a472a; }
+  .action-delete { color: #e55; border-color: #3a1a1a; }
+  .action-restore { color: var(--green); border-color: #1a472a; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; color: var(--dim); padding: 60px 20px; font-size: 16px; }
+
+  /* CALENDAR */
+  #cal-wrap { display: none; }
+  #cal-wrap.visible { display: block; }
+
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .cal-nav-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: #fff;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .cal-month-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    min-width: 200px;
+    text-align: center;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 20px;
+  }
+
+  .cal-day-label {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    padding: 4px 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .cal-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 58px;
+    padding: 4px;
+    overflow: hidden;
+  }
+
+  .cal-day.today { border-color: var(--accent); }
+  .cal-day-num { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+
+  .cal-item {
+    font-size: 9px;
+    border-radius: 3px;
+    padding: 2px 3px;
+    margin-bottom: 2px;
+    line-height: 1.3;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-left: 2px solid;
+  }
+
+  .cal-list-item {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  /* MODAL */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #overlay.open { display: flex; }
+
+  #modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px 16px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 92vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 4px;
+    margin-top: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 13px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+
+  textarea.form-input { height: 64px; resize: vertical; }
+
+  .segment-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .segment {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    color: #aaa;
+    border-radius: 8px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .segment.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
+  .platform-select { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .platform-select-btn {
+    border: 1px solid;
+    border-radius: 8px;
+    color: #fff;
+    padding: 6px 11px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    opacity: 0.5;
+  }
+  .platform-select-btn.active { opacity: 1; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-cancel {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: #aaa;
+    border-radius: 8px;
+    padding: 13px 0;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-save {
+    flex: 2;
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    padding: 13px 0;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  #price-field { display: none; }
+  #price-field.visible { display: block; }
+
+  @media (max-width: 400px) {
+    #items-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="header-top">
+    <div>
+      <div class="logo">WATCHLIST<span class="logo-accent">+</span></div>
+      <div class="logo-sub">jouw entertainment universum</div>
+    </div>
+    <div class="header-btns">
+      <button class="btn-icon" onclick="toggleExport()" title="Backup">💾</button>
+      <button class="btn-add" onclick="openModal()">+ Toevoegen</button>
+    </div>
+  </div>
+
+  <div id="export-bar">
+    <button class="export-btn" onclick="exportData()">📤 Exporteer backup</button>
+    <label class="export-btn" style="cursor:pointer">
+      📥 Importeer backup
+      <input type="file" accept=".json" style="display:none" onchange="importData(event)">
+    </label>
+    <span class="export-note">Sla regelmatig een backup op</span>
+  </div>
+
+  <input class="search-bar" id="search-bar" placeholder="🔍 Zoeken..." oninput="render()">
+
+  <nav>
+    <button class="nav-btn active" onclick="setView('overview', this)">Overzicht</button>
+    <button class="nav-btn" onclick="setView('platform', this)">Per dienst</button>
+    <button class="nav-btn" onclick="setView('calendar', this)">Kalender</button>
+    <button class="nav-btn" id="archive-tab" onclick="setView('archive', this)">Archief (0)</button>
+  </nav>
+</div>
+
+<div id="export-bar-spacer"></div>
+
+<main>
+  <!-- SOON -->
+  <section id="soon-section">
+    <div class="section-title">🔥 Binnenkort (komende 30 dagen)</div>
+    <div class="soon-scroll" id="soon-scroll"></div>
+  </section>
+
+  <!-- PLATFORM FILTERS -->
+  <div id="platform-filters"></div>
+
+  <!-- LIST VIEW -->
+  <div id="list-view">
+    <div id="items-grid"></div>
+    <div id="empty-state" class="empty" style="display:none">Voeg je eerste item toe! →</div>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div id="cal-wrap">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calPrev()">‹</button>
+      <div class="cal-month-title" id="cal-month-title"></div>
+      <button class="cal-nav-btn" onclick="calNext()">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="section-title" id="cal-list-title" style="display:none">Items deze maand</div>
+    <div id="cal-list"></div>
+    <div id="cal-empty" class="empty" style="display:none"></div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div id="overlay" onclick="overlayClick(event)">
+  <div id="modal">
+    <div class="modal-title" id="modal-title">Nieuw item toevoegen</div>
+
+    <label class="form-label">Titel</label>
+    <input class="form-input" id="f-title" placeholder="Naam van film, serie of game">
+
+    <label class="form-label">Type</label>
+    <div class="segment-row" id="f-type-row">
+      <button class="segment active" onclick="selectSegment('type','Film',this)">Film</button>
+      <button class="segment" onclick="selectSegment('type','Serie',this)">Serie</button>
+      <button class="segment" onclick="selectSegment('type','Game',this)">Game</button>
+    </div>
+
+    <label class="form-label">Platform</label>
+    <div class="platform-select" id="f-platform-row"></div>
+
+    <label class="form-label">Releasedatum (optioneel)</label>
+    <input class="form-input" id="f-date" type="date">
+
+    <label class="form-label">Status</label>
+    <div class="segment-row" id="f-status-row">
+      <button class="segment active" onclick="selectSegment('status','Wil ik zien',this)">Wil ik zien</button>
+      <button class="segment" onclick="selectSegment('status','Aan het kijken / spelen',this)">Aan het kijken / spelen</button>
+    </div>
+
+    <div id="price-field">
+      <label class="form-label">Prijs (€, optioneel)</label>
+      <input class="form-input" id="f-price" type="number" step="0.01" placeholder="bijv. 59.99">
+    </div>
+
+    <label class="form-label">Notities (optioneel)</label>
+    <textarea class="form-input" id="f-notes" placeholder="Extra info..."></textarea>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuleren</button>
+      <button class="btn-save" onclick="submitForm()">Toevoegen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PLATFORMS = [
+  { id: 'netflix',  label: 'Netflix',     color: '#E50914', icon: 'N' },
+  { id: 'prime',    label: 'Prime Video', color: '#00A8E1', icon: 'P' },
+  { id: 'disney',   label: 'Disney+',     color: '#0063E5', icon: 'D+' },
+  { id: 'hbo',      label: 'HBO Max',     color: '#5822B4', icon: 'H' },
+  { id: 'cinema',   label: 'Bioscoop',    color: '#F5A623', icon: '🎬' },
+  { id: 'steam',    label: 'Steam / PC',  color: '#4a90c4', icon: '🎮', isGame: true },
+];
+
+const MONTHS = ['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
+const DAYS_NL = ['Ma','Di','Wo','Do','Vr','Za','Zo'];
+
+const STORAGE_KEY = 'watchlist_plus_v1';
+
+let items = [];
+let currentView = 'overview';
+let filterPlatform = null;
+let editId = null;
+let calYear, calMonth;
+let formData = { type: 'Film', platform: 'netflix', status: 'Wil ik zien' };
+
+// ---- STORAGE ----
+function load() {
+  try { items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { items = []; }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+// ---- INIT ----
+function init() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  load();
+  buildPlatformFilters();
+  buildPlatformSelect();
+  render();
+}
+
+// ---- PLATFORM FILTERS ----
+function buildPlatformFilters() {
+  const el = document.getElementById('platform-filters');
+  el.innerHTML = PLATFORMS.map(p => `
+    <button class="platform-filter-btn" id="pf-${p.id}"
+      style="border-color:${p.color};color:${p.color}"
+      onclick="togglePlatformFilter('${p.id}')">
+      ${p.icon} ${p.label}
+    </button>`).join('');
+}
+
+function buildPlatformSelect() {
+  const el = document.getElementById('f-platform-row');
+  el.innerHTML = PLATFORMS.map((p, i) => `
+    <button class="platform-select-btn ${i===0?'active':''}" id="fps-${p.id}"
+      style="border-color:${p.color};background:${i===0?p.color:'transparent'}"
+      onclick="selectPlatform('${p.id}')">
+      ${p.icon} ${p.label}
+    </button>`).join('');
+}
+
+function togglePlatformFilter(id) {
+  filterPlatform = filterPlatform === id ? null : id;
+  PLATFORMS.forEach(p => {
+    const btn = document.getElementById('pf-' + p.id);
+    if (!btn) return;
+    if (filterPlatform === p.id) {
+      btn.style.background = p.color;
+      btn.style.color = '#fff';
+    } else {
+      btn.style.background = 'transparent';
+      btn.style.color = p.color;
+    }
+  });
+  render();
+}
+
+// ---- VIEW ----
+function setView(v, el) {
+  currentView = v;
+  filterPlatform = null;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  PLATFORMS.forEach(p => {
+    const btn = document.getElementById('pf-' + p.id);
+    if (btn) { btn.style.background = 'transparent'; btn.style.color = p.color; }
+  });
+  render();
+}
+
+// ---- RENDER ----
+function render() {
+  const archived = items.filter(i => i.archived);
+  document.getElementById('archive-tab').textContent = `Archief (${archived.length})`;
+
+  const search = document.getElementById('search-bar').value.trim().toLowerCase();
+  const isArchive = currentView === 'archive';
+  const isCal = currentView === 'calendar';
+
+  // Show/hide sections
+  document.getElementById('list-view').style.display = isCal ? 'none' : 'block';
+  document.getElementById('cal-wrap').classList.toggle('visible', isCal);
+  document.getElementById('platform-filters').classList.toggle('visible', currentView === 'platform');
+
+  if (isCal) { renderCalendar(); return; }
+
+  // Filter items
+  let list = isArchive ? archived : items.filter(i => !i.archived);
+  if (filterPlatform) list = list.filter(i => i.platform === filterPlatform);
+  if (search) list = list.filter(i => i.title.toLowerCase().includes(search));
+  list.sort((a, b) => {
+    if (!a.releaseDate) return 1;
+    if (!b.releaseDate) return -1;
+    return new Date(a.releaseDate) - new Date(b.releaseDate);
+  });
+
+  // Soon
+  const active = items.filter(i => !i.archived);
+  const soon = active.filter(i => isSoon(i.releaseDate));
+  const soonSec = document.getElementById('soon-section');
+  if (currentView === 'overview' && soon.length > 0) {
+    soonSec.style.display = 'block';
+    document.getElementById('soon-scroll').innerHTML = soon.map(item => {
+      const p = getPlatform(item.platform);
+      const days = daysUntil(item.releaseDate);
+      return `<div class="soon-card" style="border-top-color:${p.color}">
+        <div class="platform-dot" style="background:${p.color}">${p.icon} ${p.label}</div>
+        <div class="soon-card-title">${esc(item.title)}</div>
+        <div class="soon-card-days">${days === 0 ? 'Vandaag!' : `Over ${days} dag${days!==1?'en':''}`}</div>
+      </div>`;
+    }).join('');
+  } else {
+    soonSec.style.display = 'none';
+  }
+
+  // Grid
+  const grid = document.getElementById('items-grid');
+  const empty = document.getElementById('empty-state');
+  if (list.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    empty.textContent = search ? 'Geen resultaten gevonden' : isArchive ? 'Archief is leeg' : 'Voeg je eerste item toe! →';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = list.map(item => renderCard(item, isArchive)).join('');
+  }
+}
+
+function renderCard(item, isArchive) {
+  const p = getPlatform(item.platform);
+  const soon = isSoon(item.releaseDate);
+  const upcoming = isUpcoming(item.releaseDate);
+  const days = daysUntil(item.releaseDate);
+  const dateClass = soon ? 'soon' : (!upcoming && item.releaseDate) ? 'past' : '';
+  const statusClass = item.status === 'Aan het kijken / spelen' ? 'status-watching' : 'status-want';
+  const statusLabel = item.status === 'Aan het kijken / spelen' ? '▶ Aan het kijken/spelen' : '★ Wil ik zien/spelen';
+
+  return `<div class="card" style="border-left-color:${p.color}">
+    <div class="card-top">
+      <span class="platform-badge" style="background:${p.color}">${p.icon} ${p.label}</span>
+      <span class="type-badge">${item.type}</span>
+    </div>
+    <div class="card-title">${esc(item.title)}</div>
+    <div class="card-meta">
+      ${item.releaseDate ? `<span class="date-tag ${dateClass}">📅 ${formatDate(item.releaseDate)}${soon && days !== null ? `<span class="soon-tag"> · ${days===0?'Vandaag!':days+'d'}</span>` : ''}</span>` : ''}
+      ${item.price ? `<span class="price-tag">💶 €${item.price}</span>` : ''}
+    </div>
+    <div><span class="status-badge ${statusClass}">${statusLabel}</span></div>
+    ${item.notes ? `<div class="card-notes">${esc(item.notes)}</div>` : ''}
+    <div class="card-actions">
+      ${isArchive ? `
+        <button class="action-btn action-restore" onclick="restoreItem(${item.id})">↩ Terugzetten</button>
+        <button class="action-btn action-delete" onclick="deleteItem(${item.id})">🗑 Verwijderen</button>
+      ` : `
+        <button class="action-btn" onclick="editItem(${item.id})">✏️ Bewerken</button>
+        <button class="action-btn action-seen" onclick="archiveItem(${item.id})">✓ Gezien</button>
+        <button class="action-btn action-delete" onclick="deleteItem(${item.id})">🗑</button>
+      `}
+    </div>
+  </div>`;
+}
+
+// ---- CALENDAR ----
+function renderCalendar() {
+  const title = document.getElementById('cal-month-title');
+  title.textContent = MONTHS[calMonth] + ' ' + calYear;
+
+  const active = items.filter(i => !i.archived);
+  const calItems = active.filter(i => {
+    if (!i.releaseDate) return false;
+    const d = new Date(i.releaseDate);
+    return d.getFullYear() === calYear && d.getMonth() === calMonth;
+  });
+
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === calYear && today.getMonth() === calMonth;
+
+  const grid = document.getElementById('cal-grid');
+  let html = DAYS_NL.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += '<div></div>';
+  for (let day = 1; day <= daysInMonth; day++) {
+    const isToday = isCurrentMonth && today.getDate() === day;
+    const dayItems = calItems.filter(i => new Date(i.releaseDate).getDate() === day);
+    html += `<div class="cal-day${isToday ? ' today' : ''}">
+      <div class="cal-day-num">${day}</div>
+      ${dayItems.map(item => {
+        const p = getPlatform(item.platform);
+        return `<div class="cal-item" style="background:${p.color}22;border-left-color:${p.color}">${esc(item.title)}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  grid.innerHTML = html;
+
+  const listEl = document.getElementById('cal-list');
+  const listTitle = document.getElementById('cal-list-title');
+  const calEmpty = document.getElementById('cal-empty');
+
+  if (calItems.length === 0) {
+    listTitle.style.display = 'none';
+    listEl.innerHTML = '';
+    calEmpty.style.display = 'block';
+    calEmpty.textContent = `Geen items in ${MONTHS[calMonth]}`;
+  } else {
+    calEmpty.style.display = 'none';
+    listTitle.style.display = 'block';
+    calItems.sort((a,b) => new Date(a.releaseDate) - new Date(b.releaseDate));
+    listEl.innerHTML = calItems.map(item => {
+      const p = getPlatform(item.platform);
+      return `<div class="cal-list-item" style="border-left-color:${p.color}">
+        <span class="platform-badge" style="background:${p.color};flex-shrink:0">${p.icon}</span>
+        <div>
+          <div class="card-title">${esc(item.title)}</div>
+          <div style="color:#aaa;font-size:12px">${formatDate(item.releaseDate)} · ${p.label}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function calPrev() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+function calNext() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+// ---- MODAL ----
+function openModal(item) {
+  editId = item ? item.id : null;
+  formData = item
+    ? { type: item.type, platform: item.platform, status: item.status }
+    : { type: 'Film', platform: 'netflix', status: 'Wil ik zien' };
+
+  document.getElementById('modal-title').textContent = item ? 'Item bewerken' : 'Nieuw item toevoegen';
+  document.getElementById('f-title').value = item ? item.title : '';
+  document.getElementById('f-date').value = item ? (item.releaseDate || '') : '';
+  document.getElementById('f-price').value = item ? (item.price || '') : '';
+  document.getElementById('f-notes').value = item ? (item.notes || '') : '';
+  document.querySelector('.btn-save').textContent = item ? 'Opslaan' : 'Toevoegen';
+
+  // Reset segments
+  setActiveSegment('f-type-row', formData.type);
+  setActiveSegment('f-status-row', formData.status);
+  setActivePlatform(formData.platform);
+  updatePriceField();
+
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('f-title').focus();
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  editId = null;
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function setActiveSegment(rowId, value) {
+  const row = document.getElementById(rowId);
+  row.querySelectorAll('.segment').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === value);
+  });
+}
+
+function selectSegment(field, value, btn) {
+  formData[field] = value;
+  const row = btn.closest('.segment-row');
+  row.querySelectorAll('.segment').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (field === 'type') updatePriceField();
+}
+
+function selectPlatform(id) {
+  formData.platform = id;
+  PLATFORMS.forEach(p => {
+    const btn = document.getElementById('fps-' + p.id);
+    if (!btn) return;
+    if (p.id === id) { btn.style.background = p.color; btn.classList.add('active'); }
+    else { btn.style.background = 'transparent'; btn.classList.remove('active'); }
+  });
+  updatePriceField();
+}
+
+function setActivePlatform(id) {
+  PLATFORMS.forEach(p => {
+    const btn = document.getElementById('fps-' + p.id);
+    if (!btn) return;
+    if (p.id === id) { btn.style.background = p.color; btn.classList.add('active'); }
+    else { btn.style.background = 'transparent'; btn.classList.remove('active'); }
+  });
+}
+
+function updatePriceField() {
+  const show = formData.platform === 'steam' || formData.type === 'Game';
+  document.getElementById('price-field').classList.toggle('visible', show);
+}
+
+function submitForm() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); return; }
+
+  const newItem = {
+    id: editId || Date.now(),
+    title,
+    type: formData.type,
+    platform: formData.platform,
+    releaseDate: document.getElementById('f-date').value,
+    status: formData.status,
+    price: document.getElementById('f-price').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    archived: false,
+  };
+
+  if (editId) {
+    items = items.map(i => i.id === editId ? newItem : i);
+  } else {
+    items.push(newItem);
+  }
+
+  save();
+  closeModal();
+  render();
+}
+
+function editItem(id) {
+  const item = items.find(i => i.id === id);
+  if (item) openModal(item);
+}
+
+function archiveItem(id) {
+  items = items.map(i => i.id === id ? { ...i, archived: true } : i);
+  save(); render();
+}
+
+function restoreItem(id) {
+  items = items.map(i => i.id === id ? { ...i, archived: false } : i);
+  save(); render();
+}
+
+function deleteItem(id) {
+  if (!confirm('Item verwijderen?')) return;
+  items = items.filter(i => i.id !== id);
+  save(); render();
+}
+
+// ---- EXPORT/IMPORT ----
+function toggleExport() {
+  document.getElementById('export-bar').classList.toggle('open');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'watchlist-backup.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed)) { items = parsed; save(); render(); alert('Backup geladen!'); }
+      else alert('Ongeldig bestand');
+    } catch { alert('Kan bestand niet lezen'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ---- HELPERS ----
+function getPlatform(id) { return PLATFORMS.find(p => p.id === id) || PLATFORMS[0]; }
+
+function isSoon(dateStr) {
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diff = (d - now) / (1000*60*60*24);
+  return diff >= 0 && diff <= 30;
+}
+
+function isUpcoming(dateStr) {
+  if (!dateStr) return false;
+  return new Date(dateStr) > new Date();
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  return Math.ceil((new Date(dateStr) - new Date()) / (1000*60*60*24));
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return 'Onbekend';
+  return new Date(dateStr).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+init();
+</script>
+</body>
+</html>
